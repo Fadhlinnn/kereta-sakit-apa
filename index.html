@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8">
+<title>Kereta sakit apa?</title>
+<meta name="description" content="Tekan lampu amaran atau pilih simptom, dan tahu sama ada kereta anda selamat dipandu. BM dan English.">
+<meta property="og:title" content="Kereta sakit apa?">
+<meta property="og:description" content="Lampu amaran menyala? Tahu sama ada selamat dipandu dan apa perlu ditanya pada bengkel.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#10110f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310110f'/%3E%3Cpath d='M16 7v11M16 23v2' stroke='%23ffcb05' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap">
+<style>
+/* Night drive: near-black in both themes, glowing telltales, road-sign yellow accent, deep verdict colours; highway lettering */
+:root{color-scheme:dark;--sign:#ffcb05;--on:#17150c;--bg:#10110f;--up:#1b1c19;--ink:#f3f0e6;--soft:#b3afa1;--line:#34352f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p,ul,ol{margin:0}h1,h2{line-height:1.08;font-weight:900;outline:0}h2{font-size:26px}
+button,input{font:600 17px/1.25 Overpass,system-ui,sans-serif;color:inherit}
+button{cursor:pointer;touch-action:manipulation;border:0;background:none}a{color:inherit}
+:focus-visible{outline:3px solid #6db0ff;outline-offset:2px}
+h1:focus-visible,h2:focus-visible{outline:0}
+[hidden]{display:none!important}
+.in{max-width:640px;margin:auto;padding-inline:20px}
+.back{min-height:48px;padding:6px 12px 2px 0;display:flex;align-items:center;gap:8px;font-weight:800}
+.back::before{content:"";width:11px;height:11px;border:solid;border-width:0 0 3px 3px;rotate:45deg;margin:-3px 0 0 4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#home{min-height:100svh;padding-block:20px 36px}
+#home .in{max-width:1080px;display:grid;gap:28px}
+header{display:flex;justify-content:space-between;align-items:start;gap:16px}
+h1{color:var(--sign);font-size:clamp(36px,7vw,56px);text-wrap:balance}
+#lang{flex:none;min-height:44px;min-width:52px;padding:4px 0 0;font-weight:800;text-decoration:underline;text-underline-offset:4px;text-align:end}
+#two{display:grid;gap:36px;grid-template-columns:minmax(0,1fr)}
+#two section{display:grid;gap:14px;align-content:start}
+#lights{background:var(--up);box-shadow:inset 0 1px 0 #35362f;border-radius:28px;padding:16px 8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#lights button{border-radius:16px;padding:14px 4px 10px;font-size:15px;line-height:1.2;display:grid;justify-items:center;align-content:start;gap:8px;background:radial-gradient(circle at 50% 37px,color-mix(in srgb,var(--c) 24%,transparent),transparent 50px)}
+#lights button:hover,#lights button:active{background-color:#2a2b27}
+#lights svg{width:46px;height:46px;color:var(--c)}
+.blink{animation:bl 1s steps(2,jump-none) infinite}@keyframes bl{to{opacity:.25}}
+#q{width:100%;min-height:54px;border:2px solid var(--line);border-radius:16px;background:var(--up);padding:4px 18px 0}
+#q::placeholder,label input::placeholder{color:var(--soft)}
+#home details,#hits button,.row{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:800;font-size:19px;padding-top:3px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:11px;height:11px;border:solid;border-width:0 3px 3px 0;rotate:45deg;margin:-6px 6px 0 0}
+details[open]>summary::after{rotate:225deg;margin-top:4px}
+#home details button,#hits button,.row{display:block;width:100%;text-align:start;min-height:50px;padding:12px 0 9px}
+#home details div{padding:0 0 12px 16px}
+#hits p{padding:12px 0}
+.row{font-weight:800;font-size:17px}
+#more{display:grid;max-width:640px}
+#home footer{color:var(--soft);font-size:15px;max-width:70ch}
+@media(min-width:860px){#two{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px}#home .in{padding-inline:36px}}
+</style>
+<main id="home" hidden><div class="in">
+  <header><h1 tabindex="-1">Kereta sakit apa?</h1><button id="lang"></button></header>
+  <div id="two">
+    <section><h2 data-x="h1"></h2><div id="lights"></div></section>
+    <section><h2 data-x="h2"></h2><input id="q" type="search" autocomplete="off"><div id="hits" hidden></div><div id="cats"></div></section>
+  </div>
+  <div id="more"><button class="row" data-go="lebuhraya" data-x="sh"></button><button class="row" data-go="hak" data-x="rh"></button></div>
+  <footer><p><span data-x="f2"></span> <a href="https://cluballiance.aaa.com/the-extra-mile/series/the-extra-mile-magazine/a-warning-light-road-map">AAA</a>, <a href="https://www.theaa.com/car-servicing/advice/guide-to-unusual-car-noises">The AA</a>, <a href="https://www.rac.co.uk/drive/advice/car-maintenance/common-car-problems/">RAC</a>, <a href="https://www.plus.com.my/road-safety/">PLUS</a>, <a href="https://bernama.com/en/general/news.php?id=2314867">Bernama</a>.</p></footer>
+</div></main>
+
+<style>
+#verdict{background:var(--v);color:var(--vt);padding-block:8px 28px}
+#vrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin-top:12px}
+#tl{width:58px;background:#0b0b0a;border-radius:16px;padding:8px;display:grid;gap:6px}
+#tl i{aspect-ratio:1;border-radius:50%;background:#2b2c28}
+#vword{color:var(--vw);font-size:clamp(32px,8vw,48px);text-wrap:balance}#vname{font-weight:600;margin-top:8px}
+#body{padding-block:28px 48px;display:grid;gap:26px}
+#mean{font-size:18px}
+#do{padding:0;list-style:none;display:grid;gap:18px;counter-reset:n}
+#do li{counter-increment:n;display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;font-weight:600;font-size:20px;line-height:1.35}
+#do li::before{content:counter(n);font-weight:900;font-size:26px;line-height:1.05;color:var(--soft)}
+.big{display:block;width:100%;border-radius:16px;min-height:56px;padding:17px 18px 13px;font-weight:800;text-align:center;text-decoration:none}
+#call{background:#c8102e;color:#fff}#tow{border:2px solid #6a6b62}
+#body details{border-top:2px solid var(--line)}#body details:last-of-type{border-bottom:2px solid var(--line)}
+#body details>div{padding:2px 0 22px;display:grid;gap:16px}
+#why{padding-inline-start:20px;display:grid;gap:8px}
+label{font-weight:800;display:grid;gap:4px}
+label input{width:100%;min-height:50px;border:2px solid var(--line);border-radius:14px;background:var(--up);padding:4px 14px 0}
+#msg{white-space:pre-wrap;background:var(--up);border-radius:4px 18px 18px 18px;padding:16px;overflow-wrap:anywhere}
+#copy{background:var(--sign);color:var(--on)}
+.fine{color:var(--soft);font-size:15px}
+</style>
+<main id="answer" hidden>
+  <div id="verdict"><div class="in"><button class="back" data-go="mula" data-x="back"></button>
+    <div id="vrow"><div id="tl" aria-hidden="true"><i></i><i></i><i></i></div><div><h2 id="vword" tabindex="-1"></h2><p id="vname"></p></div></div></div></div>
+  <div class="in" id="body">
+    <p id="mean"></p>
+    <ol id="do"></ol>
+    <a class="big" id="call" href="tel:999" data-x="c999"></a>
+    <button class="big" id="tow" data-go="lebuhraya" data-x="sh"></button>
+    <div>
+      <details><summary data-x="why"></summary><div><ul id="why"></ul></div></details>
+      <details><summary data-x="ask"></summary><div><p data-x="np"></p>
+        <label><span data-x="car"></span><input id="car" autocomplete="off"></label>
+        <label><span data-x="when"></span><input id="when" autocomplete="off"></label>
+        <p id="msg"></p><button class="big" id="copy" type="button"></button></div></details>
+    </div>
+    <p class="fine" data-x="f1"></p>
+  </div>
+</main>
+
+<style>
+.page{min-height:100svh;padding-block:8px 48px}
+.page .in{display:grid;gap:20px}.page h2{font-size:clamp(32px,7vw,44px)}
+#hak{background:#04251b}#hak h2,#tips b{color:#8ff0bb}
+#tips{list-style:none;padding:0;display:grid;gap:20px}#tips b{display:block;font-size:20px;font-weight:800;line-height:1.25}
+#nums{display:grid;gap:12px}
+#nums a{text-decoration:none;background:var(--up);border:2px solid var(--line);border-radius:16px;padding:16px 18px 11px;font-weight:600;line-height:1.3}
+#nums b{display:block;font-size:30px;font-weight:900;line-height:1.1;white-space:nowrap}
+#nums a:first-child{background:#c8102e;border-color:#c8102e;color:#fff}
+#hw{padding-inline-start:24px;display:grid;gap:12px;font-size:18px}
+</style>
+<main id="lebuhraya" class="page" hidden><div class="in"><button class="back" data-go="back" data-x="back"></button><h2 tabindex="-1" data-x="sh"></h2><ol id="hw"></ol><div id="nums"></div></div></main>
+<main id="hak" class="page" hidden><div class="in"><button class="back" data-go="mula" data-x="back"></button><h2 tabindex="-1" data-x="rh"></h2><p data-x="rp"></p><ul id="tips"></ul></div></main>
+
+<script>
+/* Each entry: id, level (0 stop, 1 workshop today, 2 can wait), names, meaning, steps, causes, questions. Pairs are [BM, EN].
+   Optional h replaces the headline; tel shows the 999 button. */
+const D=[
+{id:'minyak',k:'L',c:'r',v:0,n:['Tekanan minyak','Oil pressure'],m:['Minyak tidak sampai ke bahagian enjin yang bergerak. Enjin boleh rosak teruk dalam beberapa minit.','Oil is not reaching the engine’s moving parts. The engine can be ruined within minutes.'],
+ d:[['Berhenti di tempat selamat dan matikan enjin terus.','Stop somewhere safe and switch the engine off straight away.'],['Tunggu 10 minit di tempat rata, kemudian periksa batang pengukur minyak.','Wait 10 minutes on level ground, then check the dipstick.'],['Kalau rendah, tambah minyak yang betul. Kalau lampu masih menyala, jangan pandu. Panggil tunda.','If it is low, top up with the right oil. If the light stays on, don’t drive. Call a tow.']],
+ w:[['Paras minyak rendah atau bocor','Low oil level or a leak'],['Sensor tekanan minyak rosak','Faulty oil pressure sensor'],['Pam minyak rosak','Failed oil pump']],
+ a:[['Boleh ukur tekanan minyak sebenar dahulu sebelum buka enjin?','Can you measure the real oil pressure before opening the engine?'],['Di mana minyak bocor? Boleh tunjukkan?','Where is the oil leaking? Can you show me?']]},
+{id:'suhu',k:'L',c:'r',v:0,n:['Suhu enjin','Engine temperature'],m:['Enjin terlalu panas. Kalau terus dipandu, kepala silinder boleh bengkok dan kos baiki jadi tinggi.','The engine is overheating. Keep driving and the cylinder head can warp, which is a costly repair.'],
+ d:[['Matikan aircond, berhenti di tempat selamat dan matikan enjin.','Turn the aircon off, stop somewhere safe and switch off the engine.'],['Jangan buka penutup radiator semasa panas. Air mendidih boleh menyembur.','Never open the radiator cap while hot. Boiling coolant can spray out.'],['Tunggu sekurang-kurangnya 30 minit, kemudian periksa paras coolant di tangki simpanan.','Wait at least 30 minutes, then check the coolant level in the reserve tank.'],['Kalau kosong atau suhu naik semula, panggil tunda.','If it is empty or the temperature climbs again, call a tow.']],
+ w:[['Coolant kurang atau hos bocor','Low coolant or a leaking hose'],['Kipas radiator tidak berpusing','Radiator fan not spinning'],['Termostat atau pam air rosak','Failed thermostat or water pump']],
+ a:[['Boleh buat ujian tekanan untuk cari tempat bocor?','Can you pressure-test the system to find the leak?'],['Kipas dan termostat sudah diuji sebelum tukar radiator?','Were the fan and thermostat tested before replacing the radiator?']]},
+{id:'bateri',k:'L',c:'r',v:1,n:['Bateri / cas','Battery / charging'],m:['Bateri tidak dicas semasa enjin hidup. Kereta akan mati apabila bateri habis.','The battery is not being charged while the engine runs. The car will die once it is flat.'],
+ d:[['Tutup aircond, radio dan pengecas telefon.','Turn off the aircon, radio and phone chargers.'],['Pandu terus ke bengkel terdekat. Jangan matikan enjin di tengah jalan.','Drive straight to the nearest workshop. Don’t switch off on the way.'],['Kalau stereng jadi berat atau suhu naik, tali sawat mungkin putus. Berhenti segera.','If the steering goes heavy or the temperature rises, the belt may have snapped. Stop at once.']],
+ w:[['Terminal bateri longgar atau berkarat','Loose or corroded battery terminals'],['Tali sawat longgar atau putus','Slipping or broken belt'],['Alternator rosak','Failed alternator']],
+ a:[['Boleh uji bateri dan alternator berasingan, dan tunjuk bacaannya?','Can you test the battery and alternator separately and show me the readings?'],['Kalau alternator rosak, boleh baiki atau perlu tukar?','If it is the alternator, can it be repaired or must it be replaced?']]},
+{id:'brek',k:'L',c:'r',v:0,n:['Brek','Brakes'],m:['Mungkin brek tangan belum dilepaskan. Kalau sudah, sistem brek ada masalah serius.','The handbrake may still be on. If it isn’t, the brakes have a serious fault.'],
+ d:[['Pastikan brek tangan dilepaskan sepenuhnya.','Make sure the handbrake is fully released.'],['Lampu masih menyala? Perlahan, berhenti di tempat selamat dan jangan sambung perjalanan.','Still lit? Slow down, stop somewhere safe and don’t carry on.'],['Periksa paras minyak brek. Kalau rendah, mungkin ada bocor. Panggil tunda.','Check the brake fluid level. If it is low there may be a leak. Call a tow.']],
+ w:[['Brek tangan atau suisnya','Handbrake or its switch'],['Minyak brek rendah kerana pad haus','Low fluid from worn pads'],['Hos atau pam brek bocor','Leaking brake hose or cylinder']],
+ a:[['Berapa milimeter baki pad brek saya?','How many millimetres of brake pad are left?'],['Ada tempat bocor? Boleh tunjukkan?','Is there a leak? Can you show me?']]},
+{id:'enjin',k:'L',c:'a',v:2,n:['Enjin (menyala tetap)','Engine (steady)'],m:['Komputer kereta mengesan masalah enjin atau ekzos. Biasanya masih boleh dipandu, tetapi jangan biarkan.','The car’s computer has found an engine or exhaust fault. You can usually still drive, but don’t leave it.'],
+ d:[['Ketatkan penutup tangki minyak. Kadang-kadang itu sahaja puncanya.','Tighten the fuel cap. Sometimes that is all it is.'],['Pandu lembut dan minta bengkel imbas kod ralat minggu ini.','Drive gently and get the fault code scanned this week.'],['Kalau enjin bergegar atau hilang kuasa, berhenti dan panggil mekanik.','If the engine shakes or loses power, stop and call a mechanic.']],
+ w:[['Penutup tangki minyak longgar','Loose fuel cap'],['Sensor oksigen atau sensor udara','Oxygen or airflow sensor'],['Palam pencucuh atau coil lemah','Weak spark plugs or coil']],
+ a:[['Apa kod ralatnya? Boleh saya ambil gambar skrin?','What is the fault code? May I photograph the screen?'],['Kod itu ditunjukkan oleh bahagian yang rosak, atau sensor sahaja?','Does the code prove this part failed, or is it only a clue?']]},
+{id:'enjin-kelip',k:'L',c:'a',b:1,v:0,n:['Enjin (berkelip)','Engine (flashing)'],m:['Enjin tersalah bakar. Petrol yang tidak terbakar boleh merosakkan catalytic converter yang mahal.','The engine is misfiring. Unburnt fuel can destroy the expensive catalytic converter.'],
+ d:[['Angkat kaki dari pedal minyak dan berhenti di tempat selamat.','Ease off the accelerator and stop somewhere safe.'],['Matikan enjin. Jangan sambung perjalanan jauh.','Switch the engine off. Don’t continue your trip.'],['Panggil mekanik bergerak atau tunda.','Call a mobile mechanic or a tow.']],
+ w:[['Palam pencucuh haus','Worn spark plugs'],['Ignition coil rosak','Failed ignition coil'],['Penyuntik petrol tersumbat','Blocked fuel injector']],
+ a:[['Silinder mana yang tersalah bakar?','Which cylinder is misfiring?'],['Boleh tukar satu coil sahaja, bukan semua?','Can you replace just the faulty coil, not all of them?']]},
+{id:'abs',k:'L',c:'a',v:1,n:['ABS','ABS'],m:['Brek biasa masih berfungsi, tetapi tayar boleh terkunci dan menggelongsor semasa brek kecemasan.','Normal brakes still work, but the wheels can lock and skid in an emergency stop.'],
+ d:[['Kalau lampu brek merah turut menyala, berhenti dan jangan pandu.','If the red brake light is on too, stop and don’t drive.'],['Kalau ABS sahaja, pandu perlahan dan jauhkan jarak, terutama masa hujan.','If it is only ABS, slow down and leave a longer gap, above all in rain.'],['Terus ke bengkel untuk imbasan.','Go to a workshop for a scan.']],
+ w:[['Sensor kelajuan roda kotor atau rosak','Dirty or faulty wheel speed sensor'],['Wayar sensor putus','Broken sensor wire'],['Modul ABS','ABS module']],
+ a:[['Sensor roda mana yang bermasalah?','Which wheel’s sensor is at fault?'],['Sudah cuba bersihkan sensor dahulu?','Did you try cleaning the sensor first?']]},
+{id:'beg-udara',k:'L',c:'r',v:1,n:['Beg udara','Airbag'],m:['Beg udara mungkin tidak mengembang semasa kemalangan. Kereta masih boleh bergerak, tetapi perlindungan anda kurang.','The airbags may not go off in a crash. The car still drives, but you are less protected.'],
+ d:[['Pastikan semua orang memakai tali pinggang keledar.','Make sure everyone is belted in.'],['Hantar ke bengkel secepat mungkin.','Get it to a workshop as soon as you can.'],['Jangan cabut atau baiki wayar beg udara sendiri. Ia boleh meletup.','Never unplug or repair airbag wiring yourself. It can fire.']],
+ w:[['Penyambung bawah tempat duduk longgar','Loose connector under a seat'],['Clock spring dalam stereng','Clock spring in the steering wheel'],['Sensor atau modul beg udara','Airbag sensor or module']],
+ a:[['Apa kod ralat SRS?','What is the SRS fault code?'],['Beg udara kereta ini ada dalam senarai panggil semula (recall)?','Is this car under an airbag recall?']]},
+{id:'tekanan-tayar',k:'L',c:'a',v:1,h:['Periksa tayar sekarang','Check the tyres now'],n:['Tekanan tayar','Tyre pressure'],m:['Satu atau lebih tayar kurang angin. Tayar kempis cepat panas dan boleh meletup di lebuh raya.','One or more tyres are low. A soft tyre overheats and can burst on the highway.'],
+ d:[['Perlahan dan berhenti di stesen minyak atau tempat selamat terdekat.','Slow down and stop at the next petrol station or safe spot.'],['Lihat keempat-empat tayar. Kalau ada yang kempis, pasang tayar ganti.','Look at all four tyres. If one is flat, fit the spare.'],['Isi angin ikut pelekat di tepi pintu pemandu.','Inflate to the pressure on the driver’s door sticker.']],
+ w:[['Angin berkurang secara biasa','Normal air loss'],['Paku atau bocor halus','A nail or slow puncture'],['Sensor tayar rosak','Faulty tyre sensor']],
+ a:[['Boleh tampal, atau perlu tukar tayar? Kenapa?','Can it be patched, or must it be replaced? Why?'],['Tayar ini tarikh buatan bila?','What is this tyre’s manufacture date?']]},
+{id:'stereng',k:'L',c:'a',v:1,n:['Stereng kuasa','Power steering'],m:['Bantuan stereng gagal. Stereng masih berfungsi tetapi jadi sangat berat.','Steering assistance has failed. You can still steer, but it gets very heavy.'],
+ d:[['Pegang stereng dengan dua tangan dan berhenti di tempat selamat.','Hold the wheel with both hands and stop somewhere safe.'],['Matikan enjin, tunggu seminit dan hidupkan semula.','Switch off, wait a minute and restart.'],['Kalau stereng masih berat, jangan pandu. Panggil tunda.','If the steering is still heavy, don’t drive. Call a tow.']],
+ w:[['Bateri lemah','Weak battery'],['Minyak stereng rendah (jenis hidraulik)','Low steering fluid (hydraulic type)'],['Motor atau sensor EPS','EPS motor or sensor']],
+ a:[['Bateri sudah diuji sebelum tukar motor EPS?','Was the battery tested before replacing the EPS motor?'],['Ada bahagian terpakai atau baik pulih dengan jaminan?','Is there a used or reconditioned part with a warranty?']]},
+{id:'kawalan-cengkaman',k:'L',c:'a',v:2,n:['Kawalan cengkaman','Traction control'],m:['Kalau berkelip semasa jalan licin, sistem sedang bekerja dan itu normal. Kalau menyala tetap, sistem ditutup atau rosak.','If it flashes on a slippery road, the system is working and that is normal. If it stays on, it is off or faulty.'],
+ d:[['Periksa butang ESC atau TCS. Mungkin tertekan.','Check the ESC or TCS button. It may have been pressed.'],['Matikan dan hidupkan semula enjin.','Switch the engine off and on again.'],['Masih menyala? Perlahan di selekoh dan jalan basah, dan imbas minggu ini.','Still on? Take corners and wet roads slowly, and get a scan this week.']],
+ w:[['Butang ditekan tanpa sengaja','Button pressed by accident'],['Sensor kelajuan roda','Wheel speed sensor'],['Sensor sudut stereng','Steering angle sensor']],
+ a:[['Apa kod ralatnya?','What is the fault code?'],['Perlu kalibrasi sahaja, atau tukar sensor?','Does it just need calibrating, or a new sensor?']]},
+{id:'minyak-habis',k:'L',c:'a',v:2,h:['Isi minyak di stesen terdekat','Fill up at the next station'],n:['Petrol rendah','Low fuel'],m:['Petrol tinggal simpanan. Jangan teka berapa jauh lagi boleh pergi, terutama di lebuh raya.','You are on reserve. Don’t guess how far it will go, above all on a highway.'],
+ d:[['Pandu lembut dan cari stesen terdekat.','Drive gently and find the nearest station.'],['Tutup aircond kalau stesen jauh.','Turn the aircon off if the station is far.'],['Kalau habis di lebuh raya, ikut langkah kecemasan di bawah.','If you run out on a highway, follow the emergency steps below.']],
+ w:[['Petrol memang rendah','The tank really is low'],['Bocor petrol, kalau turun terlalu cepat','A fuel leak, if it drops too fast'],['Sensor aras petrol','Fuel level sensor']],
+ a:[['Kenapa petrol cepat habis? Ada bocor?','Why is it using so much fuel? Is there a leak?']]},
+
+{id:'banjir',k:'see',v:0,h:['Jangan hidupkan enjin','Do not start the engine'],n:['Kereta masuk air atau mati dalam banjir','Car went through or died in flood water'],m:['Air dalam silinder boleh membengkokkan enjin sebaik sahaja anda menghidupkannya.','Water inside the cylinders can wreck the engine the moment you start it.'],
+ d:[['Kalau air sedang naik, tinggalkan kereta dan pergi ke tempat tinggi.','If the water is rising, leave the car and get to high ground.'],['Jangan cuba hidupkan enjin, walaupun sekali.','Don’t try to start it, not even once.'],['Ambil gambar paras air dan hubungi syarikat insurans atau takaful.','Photograph the water line and call your insurer or takaful.'],['Tunda ke bengkel.','Tow it to a workshop.']],
+ w:[['Air masuk melalui salur udara enjin','Water drawn in through the air intake'],['Litar elektrik basah','Wet electrics'],['Air bercampur minyak enjin atau gear','Water in the engine or gearbox oil']],
+ a:[['Boleh periksa minyak enjin, minyak gear dan penapis udara dahulu?','Can you check the engine oil, gearbox oil and air filter first?'],['Laporan dan gambar cukup untuk tuntutan insurans?','Is your report enough for my insurance claim?']],s:'flood bah air naik'},
+{id:'tayar-pecah',k:'feel',v:0,h:['Pegang stereng, jangan brek mengejut','Hold the wheel, don’t brake hard'],n:['Tayar pecah semasa memandu','Tyre burst while driving'],m:['Brek mengejut boleh menyebabkan kereta berpusing.','Braking hard can spin the car.'],
+ d:[['Pegang stereng kuat dan lurus. Angkat kaki dari minyak perlahan-lahan.','Grip the wheel and keep straight. Lift off the accelerator slowly.'],['Biarkan kereta perlahan sendiri, kemudian masuk ke lorong kecemasan.','Let the car slow by itself, then move to the emergency lane.'],['Pasang lampu kecemasan. Jangan tukar tayar di tepi trafik laju. Minta bantuan.','Put the hazard lights on. Don’t change a tyre beside fast traffic. Call for help.']],
+ w:[['Tayar kurang angin','Under-inflated tyre'],['Tayar lama, retak atau bengkak','Old, cracked or bulging tyre'],['Terlanggar lubang atau besi','Hit a pothole or debris']],
+ a:[['Rim bengkok? Boleh putar dan tunjukkan?','Is the rim bent? Can you spin it and show me?'],['Tayar lain masih selamat?','Are the other tyres still safe?']],s:'blowout meletup puncture'},
+{id:'wap',k:'see',v:0,n:['Wap atau asap dari bonet','Steam or smoke from the bonnet'],m:['Wap biasanya enjin terlalu panas. Asap berbau hangit atau ada api ialah kebakaran.','Steam usually means overheating. Smoke with a burning smell, or flames, means fire.'],tel:1,
+ d:[['Berhenti, matikan enjin dan semua orang keluar.','Stop, switch off and get everyone out.'],['Ada api? Jauhkan diri, jangan buka bonet, dan telefon 999.','Flames? Move well away, don’t open the bonnet, and call 999.'],['Wap sahaja? Tunggu sekurang-kurangnya 30 minit. Jangan buka penutup radiator.','Only steam? Wait at least 30 minutes. Don’t open the radiator cap.']],
+ w:[['Hos coolant pecah','Burst coolant hose'],['Minyak menitik atas ekzos panas','Oil dripping on the hot exhaust'],['Litar pintas elektrik','Electrical short circuit']],
+ a:[['Hos sahaja yang pecah, atau kepala silinder terjejas?','Is it only the hose, or is the cylinder head affected?'],['Boleh buat ujian tekanan?','Can you do a pressure test?']],s:'api fire terbakar overheat'},
+{id:'asap-ekzos',k:'see',v:1,n:['Asap tebal dari ekzos','Thick exhaust smoke'],m:['Biru: minyak enjin terbakar. Hitam: terlalu banyak petrol. Putih tebal: coolant masuk ke enjin.','Blue: burning engine oil. Black: too much fuel. Thick white: coolant getting into the engine.'],
+ d:[['Putih tebal yang tidak hilang? Berhenti dan jangan pandu.','Thick white that won’t clear? Stop and don’t drive.'],['Biru atau hitam? Periksa minyak enjin dan pandu terus ke bengkel.','Blue or black? Check the engine oil and go straight to a workshop.'],['Wap nipis pada waktu pagi yang hilang sendiri adalah normal.','Thin vapour on a cool morning that clears is normal.']],
+ w:[['Hitam: penapis udara kotor atau sensor','Black: dirty air filter or a sensor'],['Biru: ring piston atau seal injap haus','Blue: worn piston rings or valve seals'],['Putih: gasket kepala silinder bocor','White: leaking head gasket']],
+ a:[['Boleh buat ujian mampatan sebelum buka enjin?','Can you do a compression test before opening the engine?'],['Ada kesan minyak dalam coolant?','Is there oil in the coolant?']],s:'smoke biru hitam putih blue black white'},
+{id:'bocor',k:'see',v:1,n:['Cecair bocor bawah kereta','Fluid leaking under the car'],m:['Air jernih di bawah aircond adalah normal. Cecair berwarna atau berminyak bukan.','Clear water under the aircon is normal. Coloured or oily fluid is not.'],
+ d:[['Letak kadbod bawah kereta untuk lihat warna dan tempatnya.','Slide cardboard under the car to see the colour and spot.'],['Kekuningan dekat roda, atau pedal brek lembut? Itu mungkin minyak brek. Jangan pandu.','Yellowish near a wheel, or a soft brake pedal? It may be brake fluid. Don’t drive.'],['Bau petrol? Jangan hidupkan enjin, jauhkan api dan rokok.','Smells of petrol? Don’t start the car, and keep flames and cigarettes away.'],['Lain-lain: periksa paras minyak dan coolant, kemudian terus ke bengkel.','Anything else: check the oil and coolant levels, then go to a workshop.']],
+ w:[['Hijau atau merah jambu: coolant','Green or pink: coolant'],['Coklat atau hitam: minyak enjin','Brown or black: engine oil'],['Merah: minyak gear atau stereng','Red: gearbox or steering fluid']],
+ a:[['Boleh cuci dan tunjuk titik bocor sebenar?','Can you clean it and show me the exact leak?'],['Cukup tukar seal atau gasket sahaja?','Is a new seal or gasket enough?']],s:'leak titis minyak air'},
+{id:'berdecit',k:'hear',v:1,n:['Brek berdecit','Squealing brakes'],m:['Selalunya pad brek sudah nipis. Lebih murah dibaiki sekarang sebelum cakera turut rosak.','Usually the pads are thin. It is cheaper to fix now, before the discs are damaged too.'],
+ d:[['Pandu perlahan dan jauhkan jarak.','Drive gently and leave a longer gap.'],['Periksa pad brek hari ini atau esok.','Get the pads checked today or tomorrow.'],['Kalau bertukar jadi bunyi besi bergesel, berhenti memandu.','If it turns into metal grinding, stop driving.']],
+ w:[['Habuk, karat atau lembap selepas hujan','Dust, rust or damp after rain'],['Pad brek nipis','Thin brake pads'],['Pad licin berkilat','Glazed pads']],
+ a:[['Berapa milimeter baki pad?','How many millimetres of pad are left?'],['Cakera masih dalam had, atau perlu skim?','Are the discs within limits, or do they need skimming?']],s:'squeal brake bunyi'},
+{id:'bergesel',k:'hear',v:0,n:['Bunyi besi bergesel semasa brek','Metal grinding when braking'],m:['Pad brek mungkin sudah habis dan besi bergesel dengan besi. Kuasa brek berkurang.','The pads may be gone and metal is rubbing on metal. Braking power is reduced.'],
+ d:[['Berhenti di tempat selamat dan jangan sambung perjalanan.','Stop somewhere safe and don’t carry on.'],['Panggil mekanik bergerak atau tunda.','Call a mobile mechanic or a tow.']],
+ w:[['Batu kecil tersangkut pada cakera','Small stone caught at the disc'],['Pad brek habis','Brake pads worn out'],['Cakera atau caliper rosak','Damaged disc or caliper']],
+ a:[['Cakera boleh diskim atau perlu tukar?','Can the discs be skimmed or must they be replaced?'],['Kenapa pad haus tidak sekata?','Why did the pads wear unevenly?']],s:'grinding brake brek'},
+{id:'klik-selekoh',k:'hear',v:2,n:['Bunyi klik semasa membelok','Clicking when turning'],m:['Biasanya sendi CV pada aci pemacu mula haus. Ia makin teruk dan akhirnya boleh patah.','Usually a CV joint on the drive shaft is wearing. It gets worse and can finally break.'],
+ d:[['Elakkan pecutan kuat semasa membelok.','Avoid hard acceleration in turns.'],['Buat temu janji minggu ini.','Book a workshop this week.'],['Kalau bunyi jadi kuat walaupun jalan lurus, jangan tangguh.','If it gets loud even going straight, don’t wait.']],
+ w:[['Batu tersangkut pada bunga tayar','Stone stuck in the tyre tread'],['Getah boot CV koyak dan gris keluar','Torn CV boot leaking grease'],['Sendi CV haus','Worn CV joint']],
+ a:[['Getah boot sahaja yang koyak, atau sendi sudah haus?','Is only the boot torn, or is the joint worn?'],['Boleh tukar sebelah sahaja?','Can you replace just one side?']],s:'cv joint drive shaft belok'},
+{id:'tali-sawat',k:'hear',v:2,n:['Bunyi nyaring dari enjin semasa hidupkan','Squeal from the engine at start-up'],m:['Tali sawat longgar atau haus. Kalau putus, pengecasan bateri dan mungkin penyejukan enjin turut hilang.','The drive belt is loose or worn. If it snaps you lose charging and perhaps engine cooling.'],
+ d:[['Dengan enjin mati dan sejuk, lihat sama ada tali retak.','With the engine off and cold, look for cracks in the belt.'],['Tukar minggu ini.','Have it replaced this week.'],['Lampu bateri menyala atau suhu naik? Berhenti.','Battery light on or temperature rising? Stop.']],
+ w:[['Tali basah atau longgar','Damp or loose belt'],['Tali retak','Cracked belt'],['Bearing pengetat tali','Belt tensioner bearing']],
+ a:[['Tali sahaja atau pengetat juga perlu ditukar?','Is it only the belt, or the tensioner too?']],s:'belt squeal nyaring'},
+{id:'bonggol',k:'hear',v:2,n:['Berketuk atas bonggol','Knocking over bumps'],m:['Bahagian suspensi haus. Biasanya boleh tunggu beberapa hari, tetapi ia menjejaskan kawalan.','Suspension parts are worn. It can usually wait a few days, but it affects control.'],
+ d:[['Perlahan di bonggol dan jalan berlubang.','Slow down for bumps and potholes.'],['Periksa minggu ini.','Get it checked this week.'],['Stereng longgar atau kereta melayang? Jangan pandu.','Loose steering or the car wanders? Don’t drive.']],
+ w:[['Stabiliser link','Stabiliser link'],['Bush lower arm','Lower arm bush'],['Penyerap hentak','Shock absorber']],
+ a:[['Boleh angkat kereta dan goyangkan bahagian yang longgar di depan saya?','Can you lift the car and show me the loose part?'],['Bush sahaja, atau perlu satu set lower arm?','Just the bush, or the whole lower arm?']],s:'absorber suspension ketuk'},
+{id:'ketuk-enjin',k:'hear',v:0,n:['Enjin berketuk kuat','Loud knocking from the engine'],m:['Mungkin kurang minyak atau bearing enjin rosak. Terus memandu boleh menghancurkan enjin.','It may be short of oil or have a failing bearing. Driving on can destroy the engine.'],
+ d:[['Berhenti dan matikan enjin.','Stop and switch the engine off.'],['Selepas 10 minit, periksa paras minyak dan tambah kalau rendah.','After 10 minutes check the oil and top up if low.'],['Masih berketuk? Jangan hidupkan lagi. Panggil tunda.','Still knocking? Don’t restart it. Call a tow.']],
+ w:[['Minyak enjin rendah','Low engine oil'],['Petrol tidak sesuai','Unsuitable fuel'],['Bearing enjin haus','Worn engine bearing']],
+ a:[['Boleh periksa serpihan besi dalam minyak dahulu?','Can you check the oil for metal flakes first?'],['Baiki atau enjin terpakai, mana lebih berbaloi?','Repair or a used engine: which makes more sense?']],s:'knock tick bunyi'},
+{id:'hangit',k:'smell',v:0,n:['Bau hangit atau plastik terbakar','Burning or melting plastic smell'],m:['Mungkin wayar terbakar, brek terlalu panas atau minyak menitik pada ekzos.','It may be burning wires, overheated brakes or oil on the exhaust.'],tel:1,
+ d:[['Berhenti, matikan enjin dan keluar dari kereta.','Stop, switch off and get out.'],['Nampak asap atau api? Jauhkan diri dan telefon 999.','See smoke or flames? Move away and call 999.'],['Kalau selepas turun bukit, biarkan brek sejuk 30 minit sebelum sambung perlahan.','If it was after a long downhill, let the brakes cool for 30 minutes, then go slowly.']],
+ w:[['Brek tangan tidak dilepaskan','Handbrake left on'],['Minyak menitik pada ekzos','Oil dripping on the exhaust'],['Litar pintas atau klac hangus','Short circuit or burnt clutch']],
+ a:[['Dari mana punca haba atau minyak itu?','Where is the heat or oil coming from?'],['Ada aksesori tambahan yang dipasang tanpa fius?','Is any added accessory wired without a fuse?']],s:'burning terbakar api fire'},
+{id:'manis',k:'smell',v:1,n:['Bau manis dalam kereta','Sweet smell in the car'],m:['Biasanya coolant bocor. Enjin boleh jadi terlalu panas tanpa amaran awal.','Usually leaking coolant. The engine may overheat with little warning.'],
+ d:[['Perhatikan jarum suhu. Kalau naik, berhenti.','Watch the temperature gauge. If it climbs, stop.'],['Buka tingkap supaya cermin tidak berkabus.','Open the windows so the glass doesn’t fog.'],['Periksa coolant semasa enjin sejuk dan terus ke bengkel.','Check the coolant with the engine cold and go to a workshop.']],
+ w:[['Hos atau penutup radiator','Hose or radiator cap'],['Radiator bocor','Leaking radiator'],['Heater core dalam papan pemuka','Heater core behind the dash']],
+ a:[['Boleh buat ujian tekanan untuk cari bocor?','Can you pressure-test it to find the leak?']],s:'sweet coolant'},
+{id:'bau-petrol',k:'smell',v:0,n:['Bau petrol yang kuat','Strong petrol smell'],m:['Kebocoran petrol boleh terbakar.','A fuel leak can catch fire.'],tel:1,
+ d:[['Berhenti, matikan enjin dan semua orang keluar.','Stop, switch off and get everyone out.'],['Jangan merokok atau hidupkan semula enjin.','Don’t smoke or restart the engine.'],['Nampak petrol menitik? Jauhkan diri dan telefon 999.','See petrol dripping? Keep away and call 999.'],['Kalau baru isi minyak, periksa penutup tangki.','If you just filled up, check the fuel cap.']],
+ w:[['Penutup tangki longgar','Loose fuel cap'],['Hos petrol retak','Cracked fuel hose'],['Seal penyuntik bocor','Leaking injector seal']],
+ a:[['Di mana titik bocor? Boleh tunjukkan?','Where is the leak? Can you show me?']],s:'fuel leak minyak'},
+{id:'telur-busuk',k:'smell',v:1,n:['Bau telur busuk','Rotten egg smell'],m:['Catalytic converter tidak berfungsi dengan betul, atau bateri terlebih cas.','The catalytic converter isn’t working properly, or the battery is overcharging.'],
+ d:[['Buka tingkap dan pandu lembut ke bengkel.','Open the windows and drive gently to a workshop.'],['Bateri panas atau bengkak? Jangan sentuh dan jangan pandu.','Battery hot or swollen? Don’t touch it and don’t drive.']],
+ w:[['Bateri terlebih cas','Overcharging battery'],['Campuran petrol terlalu pekat','Fuel mixture too rich'],['Catalytic converter rosak','Failed catalytic converter']],
+ a:[['Apa yang menyebabkan catalytic rosak? Punca itu sudah dibaiki?','What made the catalytic converter fail? Is that fixed?']],s:'sulphur egg'},
+{id:'pedal-lembut',k:'feel',v:0,n:['Pedal brek lembut atau terus ke bawah','Brake pedal soft or sinks to the floor'],m:['Tekanan brek hilang. Brek boleh gagal bila-bila masa.','Brake pressure is being lost. The brakes could fail at any time.'],
+ d:[['Sedang bergerak? Pam pedal laju-laju, turunkan gear dan tarik brek tangan perlahan-lahan.','Still moving? Pump the pedal, shift down and ease the handbrake on gradually.'],['Berhenti di tempat selamat dan jangan pandu lagi.','Stop somewhere safe and don’t drive again.'],['Panggil tunda.','Call a tow.']],
+ w:[['Angin dalam sistem atau minyak brek lama','Air in the system or old fluid'],['Hos atau silinder roda bocor','Leaking hose or wheel cylinder'],['Pam utama brek rosak','Failed master cylinder']],
+ a:[['Ada bocor, atau cukup buang angin dan tukar minyak brek?','Is there a leak, or is bleeding and new fluid enough?']],s:'soft brake tak makan gagal'},
+{id:'getar-brek',k:'feel',v:1,n:['Bergegar semasa brek','Shaking when braking'],m:['Cakera brek mungkin tidak rata.','The brake discs may be uneven.'],
+ d:[['Pandu perlahan dan brek awal.','Slow down and brake early.'],['Periksa brek dalam sehari dua.','Get the brakes checked within a day or two.']],
+ w:[['Nat roda tidak sama ketat','Unevenly tightened wheel nuts'],['Cakera tidak rata','Uneven discs'],['Caliper tersekat','Sticking caliper']],
+ a:[['Cakera boleh diskim, atau sudah terlalu nipis?','Can the discs be skimmed, or are they too thin?']],s:'vibration vibrate'},
+{id:'stereng-getar',k:'feel',v:2,n:['Stereng bergetar pada kelajuan tinggi','Steering shakes at speed'],m:['Selalunya tayar perlu diimbang. Kos biasanya rendah.','The wheels usually just need balancing, which is normally cheap.'],
+ d:[['Periksa tayar hari ini. Kalau ada bengkak, jangan pandu laju dan tukar segera.','Check the tyres today. If one bulges, keep off the highway and replace it at once.'],['Minta imbangan tayar minggu ini.','Ask for wheel balancing this week.'],['Getaran datang tiba-tiba dan kuat? Berhenti dan periksa nat roda.','Sudden, strong shaking? Stop and check the wheel nuts.']],
+ w:[['Imbangan tayar lari','Wheels out of balance'],['Tayar bengkak atau rim bengkok','Bulging tyre or bent rim'],['Tie rod atau bearing haus','Worn tie rod or bearing']],
+ a:[['Boleh buat balancing dahulu sebelum tukar bahagian?','Can you balance the wheels before replacing parts?']],s:'vibration balancing gegar'},
+{id:'lari-sebelah',k:'feel',v:2,n:['Kereta lari ke sebelah','Car pulls to one side'],m:['Selalunya tekanan tayar tidak sama atau alignment lari.','Usually uneven tyre pressure or wheel alignment.'],
+ d:[['Samakan tekanan tayar ikut pelekat pintu.','Even out the tyre pressures using the door sticker.'],['Masih lari? Buat alignment minggu ini.','Still pulling? Get an alignment this week.'],['Kalau lari hanya semasa brek, periksa brek hari ini.','If it only pulls while braking, get the brakes checked today.']],
+ w:[['Tekanan tayar tidak sama','Uneven tyre pressure'],['Alignment lari','Wheels out of alignment'],['Caliper tersekat','Sticking caliper']],
+ a:[['Boleh cetak bacaan alignment sebelum dan selepas?','Can you print the before and after alignment readings?']],s:'pull alignment kiri kanan'},
+{id:'gear',k:'feel',v:1,n:['Gear tersentap atau selip','Gears jerk or slip'],m:['Kotak gear auto atau klac bermasalah. Makin lama dibiarkan, makin mahal.','The automatic gearbox or clutch has a problem. It costs more the longer you wait.'],
+ d:[['Pandu lembut, jangan tekan minyak kuat.','Drive gently and avoid hard acceleration.'],['Bau hangit atau kereta tidak mahu bergerak? Berhenti.','Burning smell or the car won’t pull? Stop.'],['Minta periksa minyak gear dahulu.','Ask for the gearbox fluid to be checked first.']],
+ w:[['Minyak gear rendah atau lama','Low or old gearbox fluid'],['Solenoid atau sensor','Solenoid or sensor'],['Klac atau kotak gear haus','Worn clutch or gearbox']],
+ a:[['Bagaimana keadaan minyak gear? Boleh tunjukkan?','What does the gearbox fluid look like? Can you show me?'],['Sudah imbas kod sebelum cadang overhaul?','Did you scan for codes before suggesting an overhaul?']],s:'transmission cvt clutch jerk'},
+{id:'kurang-kuasa',k:'feel',v:1,n:['Kereta berat, kurang kuasa','Car feels weak or sluggish'],m:['Enjin tidak mendapat udara, petrol atau percikan yang cukup, atau masuk mod selamat.','The engine is short of air, fuel or spark, or has gone into safe mode.'],
+ d:[['Kekal di lorong kiri dan elak memotong.','Stay in the left lane and don’t overtake.'],['Lampu enjin berkelip? Berhenti.','Engine light flashing? Stop.'],['Terus ke bengkel untuk imbasan.','Go to a workshop for a scan.']],
+ w:[['Penapis udara tersumbat','Blocked air filter'],['Palam pencucuh atau coil','Spark plugs or coil'],['Pam petrol lemah atau catalytic tersumbat','Weak fuel pump or blocked catalytic converter']],
+ a:[['Boleh tunjuk keadaan penapis udara dan palam?','Can you show me the air filter and plugs?']],s:'power slow semput pickup'},
+{id:'klik-tak-hidup',k:'start',v:1,h:['Jangan panik, mungkin bateri','Don’t panic, it may be the battery'],n:['Tidak hidup, bunyi klik sahaja','Won’t start, just clicks'],m:['Bateri lemah ialah punca paling biasa. Selalunya boleh diselesaikan di tempat anda berada.','A weak battery is the most common cause. It can often be fixed where you are.'],
+ d:[['Periksa terminal bateri. Kalau longgar atau berkarat, ketatkan atau bersihkan.','Check the battery terminals. Tighten or clean them if loose or corroded.'],['Cuba jumpstart ikut manual kereta.','Try a jump-start, following your car’s manual.'],['Hidup? Pandu terus untuk uji bateri. Tidak hidup? Panggil servis bateri bergerak.','It starts? Go straight for a battery test. It doesn’t? Call a mobile battery service.']],
+ w:[['Terminal longgar atau berkarat','Loose or corroded terminals'],['Bateri lemah atau lama','Weak or old battery'],['Motor starter rosak','Failed starter motor']],
+ a:[['Boleh tunjuk bacaan ujian bateri lama?','Can you show me the old battery’s test reading?'],['Alternator mengecas dengan betul?','Is the alternator charging properly?']],s:'battery start kong bateri'},
+{id:'pusing-tak-hidup',k:'start',v:1,h:['Periksa petrol dan kunci dahulu','Check fuel and key first'],n:['Enjin berpusing tetapi tidak hidup','Engine turns over but won’t start'],m:['Bateri baik, tetapi petrol, percikan api atau immobiliser bermasalah.','The battery is fine, but fuel, spark or the immobiliser is the problem.'],
+ d:[['Pastikan ada petrol.','Make sure there is fuel.'],['Lampu kunci berkelip? Cuba kunci simpanan.','Key light flashing? Try the spare key.'],['Jangan cuba lebih 10 saat setiap kali. Selepas tiga kali, panggil mekanik.','Don’t crank for over 10 seconds at a time. After three tries call a mechanic.']],
+ w:[['Petrol habis atau kunci tidak dikesan','Out of fuel or key not detected'],['Fius atau relay pam petrol','Fuel pump fuse or relay'],['Pam petrol atau sensor crankshaft','Fuel pump or crankshaft sensor']],
+ a:[['Fius dan relay sudah diperiksa sebelum tukar pam?','Were the fuse and relay checked before replacing the pump?']],s:'crank immobilizer start'},
+{id:'aircond',k:'start',v:2,n:['Aircond tidak sejuk','Aircon not cold'],m:['Tidak menjejaskan enjin dalam kebanyakan kes. Jangan terus setuju tukar kompresor.','It rarely affects the engine. Don’t agree to a new compressor straight away.'],
+ d:[['Tukar penapis kabin kalau sudah lama. Boleh buat sendiri pada banyak kereta.','Change the cabin filter if it is old. You can do this yourself on many cars.'],['Perhatikan jarum suhu. Kalau turut naik, kipas radiator mungkin rosak dan perlu berhenti.','Watch the temperature gauge. If it climbs too, the radiator fan may have failed, so stop.'],['Minta ujian bocor gas, bukan isi gas sahaja.','Ask for a leak test, not just a gas top-up.']],
+ w:[['Penapis kabin tersumbat','Blocked cabin filter'],['Gas bocor','Leaking gas'],['Cooling coil atau kompresor','Cooling coil or compressor']],
+ a:[['Di mana gas bocor? Boleh tunjukkan?','Where is the gas leaking? Can you show me?'],['Kenapa kompresor perlu ditukar? Apa bacaan tekanannya?','Why does the compressor need replacing? What are the pressure readings?']],s:'ac air conditioner panas'}
+];
+const CAT=[['hear',['Bunyi','Sounds']],['smell',['Bau','Smells']],['feel',['Rasa semasa memandu','Feels wrong while driving']],['see',['Nampak','Things you can see']],['start',['Tidak hidup dan aircond','Won’t start, and aircon']]];
+const V=[['#8a0c1e','#fff','#ff4a3d','#fff',['Berhenti sekarang','Stop now']],['#4a2f00','#fff3dc','#ffb020','#ffc65c',['Perlahan, terus ke bengkel','Go gently to a workshop']],['#063d28','#e6fff2','#2fe08a','#8ff0bb',['Boleh pandu, periksa minggu ini','OK to drive, check this week']]];
+const T={
+ lead:['Tekan lampu yang menyala, atau pilih apa yang anda dengar, bau atau rasa.','Tap the light that came on, or pick what you hear, smell or feel.'],
+ t0:['Lampu amaran','Warning lights'],t1:['Bunyi, bau, rasa','Sounds, smells, feel'],q:['Cari: brek, bau, banjir…','Search: brake, smell, flood…'],none:['Tiada padanan. Cuba satu perkataan, contohnya “brek”.','No match. Try one word, such as “brake”.'],eg:['Contoh','Example'],
+ now:['Buat ini sekarang','Do this now'],why:['Punca biasa, yang mudah dahulu','Likely causes, simplest first'],ask:['Tanya bengkel','Ask the workshop'],c999:['Kecemasan: telefon 999','Emergency: call 999'],
+ nh:['Mesej untuk bengkel','Message for the workshop'],np:['Hantar dahulu melalui WhatsApp, supaya anda sampai dengan soalan yang betul.','Send it ahead on WhatsApp, so you arrive with the right questions.'],car:['Kereta anda','Your car'],when:['Bila ia berlaku?','When does it happen?'],carp:['Model dan tahun','Model and year'],whenp:['Contoh: waktu pagi, masa brek','For example: mornings, when braking'],
+ copy:['Salin mesej','Copy message'],done:['Sudah disalin','Copied'],fail:['Tekan lama pada mesej untuk salin','Press and hold the message to copy'],
+ rh:['Jangan bayar sebelum faham','Don’t pay before you understand'],rp:['Bengkel di Malaysia mesti memberi penyata bertulis sebelum membaiki kereta anda, di bawah Peraturan Perlindungan Pengguna (Pendedahan Maklumat Bengkel). Ada bengkel yang sudah didenda kerana tidak berbuat demikian.','Workshops in Malaysia must give you a written statement before repairing your car, under the Consumer Protection (Workshops Information Disclosure) Regulations. Workshops have been fined for not doing so.'],
+ sh:['Rosak di lebuh raya','Broken down on a highway'],
+ f1:['Panduan umum sahaja. Lampu dan maksudnya berbeza mengikut kereta, jadi ikut manual kereta anda dan nasihat mekanik. Kalau ragu, berhenti.','General guidance only. Lights and meanings differ between cars, so follow your owner’s manual and a mechanic’s advice. If in doubt, stop.'],f2:['Nombor disemak pada 23 Disember 2026. Rujukan:','Phone numbers checked 23 December 2026. References:']};
+const TIPS=[[['Minta sebut harga bertulis','Get a written quote'],['Asingkan harga alat ganti dan upah.','With parts and labour listed separately.']],[['Minta tunjuk kerosakan','Ask to see the fault'],['Lihat bahagian itu atau ambil gambar kod pada pengimbas.','Look at the part, or photograph the code on the scanner.']],[['Minta alat ganti lama','Ask for the old parts'],['Beritahu sebelum kerja bermula.','Say so before the work starts.']],[['Tanya jenis alat ganti','Ask which type of part'],['Tulen, OEM atau terpakai? Berapa lama jaminannya?','Genuine, OEM or used? How long is the warranty?']],[['Dapatkan pendapat kedua','Get a second opinion'],['Terutama kalau disuruh overhaul enjin atau kotak gear.','Above all if told you need an engine or gearbox overhaul.']],[['Simpan resit dan mesej','Keep receipts and messages'],['Anda perlukannya untuk aduan KPDN atau Tribunal Tuntutan Pengguna.','You need them for a KPDN complaint or the Tribunal for Consumer Claims.']]];
+const NUM=[['999','999',['Polis, ambulans, bomba','Police, ambulance, fire']],['1-800-88-0000','1800880000',['PLUSLine, 24 jam','PLUSLine, 24 hours']],['1-800-88-0220','1800880220',['Lebuh raya LPT2, 24 jam','LPT2 highway, 24 hours']]];
+const HW=[['Masuk ke lorong kecemasan dan pasang lampu kecemasan.','Pull into the emergency lane and put your hazard lights on.'],['Keluar dengan berhati-hati dan tunggu di belakang penghadang jalan, bukan dalam kereta.','Get out carefully and wait behind the roadside barrier, not in the car.'],['Telefon talian lebuh raya. Beri nombor kilometer dan arah perjalanan.','Call the highway line. Give the kilometre marker and your direction.'],['Di lebuh raya PLUS, ada telefon kecemasan setiap 2 km.','On PLUS highways there is an emergency phone every 2 km.']];
+/* simple dashboard pictograms, 40×40 */
+const f='fill="currentColor" stroke="none"',tx=(t,x,y,s)=>`<text x="${x}" y="${y}" ${f} font-size="${s}" font-weight="900" text-anchor="middle" font-family="Overpass,Arial,sans-serif">${t}</text>`;
+const ENG='<path d="M10 14h5v-3h-4M15 11h4M15 14h9l4 4h3v-3h4v14h-4v-3h-3l-4 4H14l-4-4H7v4M7 15v11M7 21h3v-7"/>';
+const I={minyak:`<path d="M5 17l7 3h12l10-6-7 13H12v-7M12 22l-6-4M18 20v-4M14 16h8"/><path d="M35 19q3 5 0 6q-3-1 0-6" ${f}/>`,
+ suhu:`<path d="M20 6v17M20 9h6M20 14h6M20 19h6"/><circle cx="20" cy="26" r="4" ${f}/><path d="M5 26q3-3 6 0M29 26q3-3 6 0M5 34q4-4 7.5 0t7.5 0t7.5 0t7.5 0"/>`,
+ bateri:'<path d="M5 13h30v19H5zM10 13V9h5v4M25 13V9h5v4M9 22h6M25 22h6M28 19v6"/>',
+ brek:`<circle cx="20" cy="20" r="10"/><path d="M8 9q-6 11 0 22M32 9q6 11 0 22M20 14v7"/><circle cx="20" cy="25.5" r="1.8" ${f}/>`,
+ enjin:ENG,'enjin-kelip':`<g class="blink">${ENG}</g>`,
+ abs:`<circle cx="20" cy="20" r="11"/><path d="M7 9q-6 11 0 22M33 9q6 11 0 22"/>${tx('ABS',20,24,10)}`,
+ 'beg-udara':`<circle cx="13" cy="9" r="3.5" ${f}/><path d="M11 15l3 12h9l5 7M12 21h9M10 34h8"/><circle cx="28" cy="17" r="6.5"/>`,
+ 'tekanan-tayar':`<path d="M12 31Q3 17 11 7M28 31Q37 17 29 7M10 31h20M13 31v4M18 31v4M23 31v4M28 31v4M20 11v9"/><circle cx="20" cy="25" r="1.9" ${f}/>`,
+ stereng:`<circle cx="16" cy="20" r="11"/><circle cx="16" cy="20" r="3"/><path d="M5 19h8M19 19h8M16 23v8M34 11v11"/><circle cx="34" cy="28" r="1.9" ${f}/>`,
+ 'kawalan-cengkaman':'<path d="M9 18l3-8h16l3 8M7 18h26v7H7zM11 25v3M29 25v3M14 29q-6 2-2 4t-3 4M29 29q-6 2-2 4t-3 4"/>',
+ 'minyak-habis':'<path d="M8 34V9q0-3 3-3h10q3 0 3 3v25M5 34h22M12 11h8v7h-8zM24 20h3q2 0 2 2v6q0 3 3 3t3-3V15l-6-6"/>'};
+const COL={r:['#ff4a3d','#c8102e'],a:['#ffb020','#a85f00']};
+Object.assign(T,{h1:['Lampu mana yang menyala?','Which light is on?'],h2:['Tiada lampu? Apa yang anda perasan?','No light? What did you notice?'],back:['Kembali','Back'],
+ why:['Kenapa ia berlaku?','Why does it happen?'],ask:['Apa perlu tanya bengkel?','What should I ask the workshop?'],q:['Cari: brek, bau, banjir','Search: brake, smell, flood']});
+{
+const $=i=>document.getElementById(i),all=(s,f)=>document.querySelectorAll(s).forEach(f),KEY='kereta-v1',esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+let L=0,cur=D[1],view='mula',up=false;
+const t=p=>p[L],li=a=>a.map(x=>`<li>${esc(t(x))}</li>`).join(''),row=x=>`<button data-go="${x.id}">${esc(t(x.n))}</button>`;
+function hits(){
+  const w=$('q').value.toLowerCase().trim().split(/\s+/).filter(Boolean),r=D.filter(x=>w.every(k=>[...x.n,...x.m,...x.w.flat(),x.s||''].join(' ').toLowerCase().includes(k)));
+  $('hits').hidden=!w.length;$('cats').hidden=!!w.length;$('hits').innerHTML=r.map(row).join('')||`<p>${t(T.none)}</p>`;
+}
+function msg(){
+  const car=$('car').value.trim(),wh=$('when').value.trim(),n=t(cur.n);
+  $('msg').textContent=(L?['Hi, I need help with my car.',!!car&&`Car: ${car}`,`Problem: ${n}`,!!wh&&`When: ${wh}`,'',`I'd like to ask:`]:['Salam, saya perlukan bantuan untuk kereta saya.',!!car&&`Kereta: ${car}`,`Masalah: ${n}`,!!wh&&`Bila berlaku: ${wh}`,'','Saya ingin tanya:'])
+   .concat(cur.a.map((a,i)=>`${i+1}. ${t(a)}`),`${cur.a.length+1}. `+(L?'Can I have a written quote before you start any work?':'Boleh beri sebut harga bertulis sebelum mula kerja?')).filter(x=>x!==false).join('\n');
+  $('copy').textContent=t(T.copy);
+}
+function answer(){
+  const v=V[cur.v],s=$('verdict').style;s.setProperty('--v',v[0]);s.setProperty('--vt',v[1]);s.setProperty('--vw',v[3]);
+  [...$('tl').children].forEach((e,i)=>{const c=i===cur.v?V[i][2]:'';e.style.background=c;e.style.boxShadow=c&&`0 0 26px 3px ${c}88`});
+  $('vword').textContent=t(cur.h||v[4]);$('vname').textContent=t(cur.n);$('mean').textContent=t(cur.m);
+  $('do').innerHTML=li(cur.d);$('why').innerHTML=li(cur.w);$('call').hidden=!cur.tel;$('tow').hidden=cur.v!==0;msg();
+}
+function paint(){
+  document.documentElement.lang=L?'en':'ms';all('[data-x]',e=>e.textContent=t(T[e.dataset.x]));
+  $('lang').textContent=L?'BM':'English';$('lang').setAttribute('aria-label',L?'Tukar ke Bahasa Melayu':'Switch to English');
+  $('q').placeholder=t(T.q);$('q').setAttribute('aria-label',t(T.q));$('car').placeholder=t(T.carp);$('when').placeholder=t(T.whenp);
+  $('lights').innerHTML=D.filter(x=>x.k==='L').map(x=>`<button data-go="${x.id}" style="--c:${COL[x.c][0]}"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[x.id]}</svg><span>${esc(t(x.n))}</span></button>`).join('');
+  $('cats').innerHTML=CAT.map(([k,n])=>`<details name="cat"><summary>${esc(t(n))}</summary><div>${D.filter(x=>x.k===k).map(row).join('')}</div></details>`).join('');
+  $('tips').innerHTML=TIPS.map(x=>`<li><b>${t(x[0])}</b>${t(x[1])}</li>`).join('');
+  $('nums').innerHTML=NUM.map(x=>`<a href="tel:${x[1]}"><b>${x[0]}</b>${t(x[2])}</a>`).join('');$('hw').innerHTML=li(HW);
+  hits();answer();
+}
+const PAGES={mula:'home',lebuhraya:'lebuhraya',hak:'hak'};let homeY=0,from='mula';
+function go(id,first){
+  const x=D.find(d=>d.id===id);if(!x&&!PAGES[id])id='mula';
+  if(id===view&&!first)return;
+  if(view==='mula')homeY=scrollY;if(id==='lebuhraya'&&!first)from=view;
+  view=id;if(x){cur=x;answer();all('#body details',d=>d.open=false)}
+  const p=x?'answer':PAGES[id];all('main',m=>m.hidden=m.id!==p);
+  if(!first){scrollTo(0,id==='mula'?homeY:0);$(p).querySelector('[tabindex="-1"]').focus({preventScroll:true})}
+}
+const nav=id=>{go(id);try{if(location.hash.slice(1)!==id)location.hash=id}catch{}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)nav(b.dataset.go==='back'?from:b.dataset.go)});
+addEventListener('hashchange',()=>go(location.hash.slice(1)||'mula'));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({L,car:$('car').value}))}catch{}};
+$('lang').addEventListener('click',()=>{L=1-L;paint();save()});
+$('q').addEventListener('input',hits);$('when').addEventListener('input',msg);$('car').addEventListener('input',()=>{msg();save()});
+$('copy').addEventListener('click',async()=>{let k='done';try{await navigator.clipboard.writeText($('msg').textContent)}catch{k='fail';const r=document.createRange();r.selectNodeContents($('msg'));const s=getSelection();s.removeAllRanges();s.addRange(r)}$('copy').textContent=t(T[k])});
+function start(d){
+  if(up)return;up=true;let o={};try{o=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+  o={...o,...(d||{})};L=o.L===1?1:0;$('car').value=o.car||'';$('when').value=o.when||'';$('q').value=o.q||'';
+  paint();go(location.hash.slice(1)||o.view||'mula',true);
+}
+start();
+}
+</script>
+</body></html>
